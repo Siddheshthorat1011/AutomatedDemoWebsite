@@ -1,0 +1,83 @@
+package testng;
+
+import java.time.Duration;
+import java.util.List;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.WindowType;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.annotations.AfterTest;
+import org.testng.annotations.BeforeTest;
+import org.testng.annotations.Test;
+
+public class AutomatedTestNG {
+
+    WebDriver driver;
+
+    @BeforeTest
+    public void openBrowser() {
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.get("https://qavbox.github.io/demo/signup/");
+    }	
+
+    @Test
+    public void automationTask() throws InterruptedException {
+
+        System.out.println("Page Title : " + driver.getTitle());
+        System.out.println("Page URL   : " + driver.getCurrentUrl());
+        driver.findElement(By.name("uname")).sendKeys("Siddhesh");
+        driver.findElement(By.id("email")).sendKeys("syt@gmail.com");
+        driver.findElement(By.id("tel")).sendKeys("9876543210");
+        driver.findElement(By.name("datafile")).sendKeys("C:\\Users\\CDAC\\Desktop\\images.png");
+
+        System.out.println("Username : " + driver.findElement(By.name("uname")).getAttribute("value"));
+        System.out.println("Email : "+ driver.findElement(By.id("email")).getAttribute("value"));
+        System.out.println("Telephone : "+ driver.findElement(By.id("tel")).getAttribute("value"));
+
+        Dimension size = driver.manage().window().getSize();
+        System.out.println("Width  : " + size.getWidth());
+        System.out.println("Height : " + size.getHeight());
+
+        List<WebElement> textBoxes = driver.findElements(By.xpath("//input"));
+
+        System.out.println("\nTextbox Details");
+        for (WebElement textbox : textBoxes) {
+
+            System.out.println("--------------------------------");
+            System.out.println("Tag Name : " + textbox.getTagName());
+            System.out.println("Name : " + textbox.getAttribute("name"));
+            System.out.println("Visible : " + textbox.isDisplayed());
+            System.out.println("Enabled : " + textbox.isEnabled());
+            boolean editable = textbox.isDisplayed() && textbox.isEnabled();
+            System.out.println("Editable : " + editable);
+        }
+
+        String parentWindow = driver.getWindowHandle();
+        driver.switchTo().newWindow(WindowType.TAB);
+        driver.get("https://www.google.com");
+        System.out.println("\nFirst Tab Title : " + driver.getTitle());
+        Thread.sleep(3000);
+        
+        driver.switchTo().window(parentWindow);
+        System.out.println("Back to Parent : " + driver.getTitle());
+        driver.switchTo().newWindow(WindowType.TAB);
+        driver.get("https://www.wikipedia.org");
+        System.out.println("Second Tab Title : " + driver.getTitle());
+        Thread.sleep(3000);
+
+        driver.close();
+        driver.switchTo().window(parentWindow);
+        System.out.println("Returned to Parent : " + driver.getTitle());
+    }
+
+    @AfterTest
+    public void closeBrowser() throws InterruptedException {
+    	Thread.sleep(3000);
+        driver.quit();
+    }
+}
